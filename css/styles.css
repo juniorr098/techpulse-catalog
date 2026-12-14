@@ -10,6 +10,8 @@
   --bg-body: #F8FAFC;
   --bg-surface: #FFFFFF;
   --bg-subtle: #EFF6FF;
+  --bg-gradient-hero: linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 65%, #DBEAFE 100%);
+  --bg-gradient-card: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
   --text-main: #0F172A;
   --text-muted: #475569;
   --border-color: #CBD5E1;
@@ -20,10 +22,10 @@
   --font-heading: 'Montserrat', sans-serif;
   --font-body: 'Open Sans', sans-serif;
 
-  --space-xs: 0.5rem;   /* 8px */
-  --space-sm: 1rem;     /* 16px */
-  --space-md: 1.5rem;   /* 24px */
-  --space-lg: 2rem;     /* 32px */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
 
@@ -38,6 +40,8 @@
   --bg-body: #0F172A;
   --bg-surface: #1E293B;
   --bg-subtle: #334155;
+  --bg-gradient-hero: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+  --bg-gradient-card: linear-gradient(180deg, #1E293B 0%, #172033 100%);
   --text-main: #F8FAFC;
   --text-muted: #CBD5E1;
   --border-color: #475569;
@@ -81,7 +85,6 @@ body {
   padding: var(--space-sm);
 }
 
-/* Control de vistas separadas */
 .app-view.hidden-view {
   display: none;
 }
@@ -125,11 +128,21 @@ body {
   display: inline-flex;
   align-items: center;
   min-height: 3rem;
+  transition: transform 0.3s ease;
+}
+
+.logo-link:hover {
+  transform: scale(1.04);
 }
 
 .accessibility-controls {
   display: flex;
   gap: var(--space-xs);
+}
+
+.btn-lang {
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .nav-list {
@@ -256,8 +269,20 @@ button, .btn-primary, .btn-secondary, .btn-icon {
   box-shadow: var(--shadow-sm);
 }
 
+/* Degradados CSS (#4.7) */
+.hero-banner {
+  background-image: var(--bg-gradient-hero);
+}
+
+.kpi-card,
+.action-card {
+  background-image: var(--bg-gradient-card);
+}
+
 .pill-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   background-color: var(--bg-subtle);
   color: var(--color-primary);
   font-size: 0.8rem;
@@ -266,6 +291,31 @@ button, .btn-primary, .btn-secondary, .btn-icon {
   padding: 0.25rem 0.75rem;
   border-radius: 1rem;
   margin-bottom: var(--space-xs);
+}
+
+/* Elemento Animado (#4.8) */
+.live-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background-color: var(--color-secondary);
+  display: inline-block;
+  animation: pulseLive 1.8s infinite ease-in-out;
+}
+
+@keyframes pulseLive {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75);
+  }
+  70% {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+  }
 }
 
 .hero-header {
@@ -560,6 +610,7 @@ input:focus, select:focus {
    ========================================= */
 .site-footer {
   background-color: var(--bg-surface);
+  background-image: var(--bg-gradient-card);
   border-top: 1px solid var(--border-color);
   padding: var(--space-md) var(--space-sm);
   text-align: center;
