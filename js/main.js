@@ -36,7 +36,6 @@ const alertsList = document.getElementById('alerts-list');
    1. NAVEGACIÓN ENTRE VISTAS SEPARADAS (SPA)
    ========================================================== */
 function switchView(viewName) {
-  // Ocultar todas las vistas y mostrar solo la seleccionada
   viewSections.forEach(section => {
     if (section.id === `view-${viewName}`) {
       section.classList.remove('hidden-view');
@@ -47,7 +46,6 @@ function switchView(viewName) {
     }
   });
 
-  // Actualizar estado activo en el menú de navegación
   navButtons.forEach(btn => {
     btn.classList.toggle('active', btn.dataset.view === viewName);
   });
@@ -107,6 +105,15 @@ function updateDashboardKPIs(products) {
 /* ==========================================================
    3. RENDERIZADO Y FILTRADO DINÁMICO DEL CATÁLOGO
    ========================================================== */
+const LOCAL_PRODUCT_IMAGES = {
+  9: 'assets/wd-2tb.png',
+  10: 'assets/sandisk-ssd.png',
+  11: 'assets/silicon-ssd.png',
+  12: 'assets/wd-4tb.png',
+  13: 'assets/acer-monitor.png',
+  14: 'assets/samsung-monitor.png'
+};
+
 function renderProducts(productsList) {
   productsGrid.innerHTML = '';
   resultsCounter.textContent = `${productsList.length} ${productsList.length === 1 ? 'producto' : 'productos'}`;
@@ -120,10 +127,11 @@ function renderProducts(productsList) {
     const card = document.createElement('article');
     card.className = 'product-card';
     const ratingScore = product.rating ? product.rating.rate : '4.5';
+    const localImgSrc = LOCAL_PRODUCT_IMAGES[product.id] || product.image;
 
     card.innerHTML = `
       <div class="product-img-box">
-        <img src="${product.image}" alt="Imagen de ${product.title}" loading="lazy">
+        <img src="${localImgSrc}" alt="Imagen de ${product.title}" loading="lazy">
       </div>
       <div>
         <div class="product-meta">
@@ -250,11 +258,9 @@ alertForm.addEventListener('submit', (e) => {
     const category = document.getElementById('alert-category').value;
     const budget = document.getElementById('max-budget').value;
 
-    // Eliminar mensaje inicial si existe
     const emptyMsg = alertsList.querySelector('.empty-alert-msg');
     if (emptyMsg) emptyMsg.remove();
 
-    // Añadir tarjeta de alerta registrada al listado dinámico
     const li = document.createElement('li');
     li.className = 'alert-item';
     li.innerHTML = `
