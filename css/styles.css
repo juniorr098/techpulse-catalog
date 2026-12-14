@@ -192,8 +192,7 @@ h1, h2, h3 {
 
 h1 { font-size: 1.75rem; margin-bottom: var(--space-xs); }
 h2 { font-size: 1.4rem; margin-bottom: 0.25rem; }
-h3 { font-size: 1.1rem; }
-
+h3, .kpi-card h2, .action-card h2 { font-size: 1.1rem; }
 .section-subtitle {
   color: var(--text-muted);
   font-size: 0.95rem;
