@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Catálogo interactivo de electrónica y hardware con precios en tiempo real.">
+  <title>TechPulse | Plataforma Interactiva de Hardware</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- CABECERA Y NAVEGACIÓN POR VISTAS -->
+    <header class="site-header">
+      <div class="header-brand">
+        <a href="#inicio" class="logo-link" data-view="inicio" aria-label="Inicio TechPulse">
+          <img src="assets/logo.svg" alt="Logotipo de TechPulse" width="145" height="40">
+        </a>
+        <div class="accessibility-controls" role="group" aria-label="Controles de visualización">
+          <button type="button" id="btn-font-dec" class="btn-icon" aria-label="Reducir tamaño de texto" title="Reducir texto">A-</button>
+          <button type="button" id="btn-font-inc" class="btn-icon" aria-label="Aumentar tamaño de texto" title="Aumentar texto">A+</button>
+          <button type="button" id="btn-theme" class="btn-icon" aria-label="Alternar modo oscuro y claro" title="Cambiar tema">🌓</button>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <ul class="nav-list">
+          <li><button type="button" class="nav-link active" data-view="inicio">Inicio</button></li>
+          <li><button type="button" class="nav-link" data-view="catalogo">Catálogo</button></li>
+          <li><button type="button" class="nav-link" data-view="comparativa">Comparativa</button></li>
+          <li><button type="button" class="nav-link" data-view="alerta">Alertas de Precio</button></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL (VISTAS INDEPENDIENTES) -->
+    <main class="main-content">
+
+      <!-- ==========================================
+           VISTA 1: INICIO (DASHBOARD + GUÍA)
+           ========================================== -->
+      <section id="view-inicio" class="app-view active-view" aria-labelledby="hero-title">
+        <div class="hero-banner">
+          <div class="hero-header">
+            <div>
+              <span class="pill-tag">Monitorización en Tiempo Real</span>
+              <h1 id="hero-title">Bienvenido a TechPulse</h1>
+              <p class="hero-subtitle">Analiza precios de hardware en directo, compara especificaciones de gama y programa avisos automáticos de bajada de precio.</p>
+            </div>
+            <button type="button" id="btn-toggle-guide" class="btn-secondary" aria-expanded="true" aria-controls="guide-panel">
+              Ocultar guía rápida
+            </button>
+          </div>
+
+          <div id="guide-panel" class="collapsible-panel">
+            <p><strong>Cómo funciona la plataforma:</strong> Navega por las pestañas superiores para cambiar de vista sin recargar la página. Los datos del inventario se sincronizan automáticamente desde <em>FakeStore REST API</em>.</p>
+          </div>
+        </div>
+
+        <!-- Tarjetas de resumen en tiempo real (KPIs) -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <h3>Dispositivos Activos</h3>
+            <p id="kpi-total" class="kpi-value">--</p>
+            <span class="kpi-desc">Artículos de hardware disponibles</span>
+          </article>
+          <article class="kpi-card">
+            <h3>Precio Medio</h3>
+            <p id="kpi-avg" class="kpi-value">-- €</p>
+            <span class="kpi-desc">Media calculada en directo</span>
+          </article>
+          <article class="kpi-card">
+            <h3>Mejor Oferta Actual</h3>
+            <p id="kpi-min" class="kpi-value">-- €</p>
+            <span class="kpi-desc">Precio mínimo detectado</span>
+          </article>
+        </div>
+
+        <!-- Accesos rápidos a las otras secciones -->
+        <div class="quick-actions-grid">
+          <article class="action-card">
+            <h3>Explorar Catálogo</h3>
+            <p>Filtra unidades SSD, discos externos y monitores gaming al instante.</p>
+            <button type="button" class="btn-primary js-switch-view" data-view="catalogo">Ir al Catálogo</button>
+          </article>
+          <article class="action-card">
+            <h3>Tabla Comparativa</h3>
+            <p>Revisa plazos de garantía, tiempos de envío y cobertura técnica.</p>
+            <button type="button" class="btn-secondary js-switch-view" data-view="comparativa">Ver Comparativa</button>
+          </article>
+          <article class="action-card">
+            <h3>Configurar Alertas</h3>
+            <p>Define tu presupuesto máximo y recibe avisos cuando baje el precio.</p>
+            <button type="button" class="btn-secondary js-switch-view" data-view="alerta">Crear Alerta</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           VISTA 2: CATÁLOGO DINÁMICO
+           ========================================== -->
+      <section id="view-catalogo" class="app-view hidden-view" aria-labelledby="catalog-title">
+        <div class="section-header">
+          <div>
+            <h2 id="catalog-title">Catálogo de Hardware y Periféricos</h2>
+            <p class="section-subtitle">Filtra por palabra clave, tipo de dispositivo u ordena por precio.</p>
+          </div>
+          <p id="results-counter" class="badge-counter" aria-live="polite">Cargando inventario...</p>
+        </div>
+
+        <!-- Controles de filtrado -->
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label for="search-input">Buscar producto:</label>
+            <input type="search" id="search-input" placeholder="Ej. Monitor, SSD, Gaming..." autocomplete="off">
+          </div>
+
+          <div class="filter-group">
+            <label for="category-filter">Tipo de dispositivo:</label>
+            <select id="category-filter">
+              <option value="all">Todos los dispositivos</option>
+              <option value="ssd">Almacenamiento SSD</option>
+              <option value="drive">Discos Duros Externos</option>
+              <option value="monitor">Monitores y Gaming</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="sort-filter">Ordenar por precio:</label>
+            <select id="sort-filter">
+              <option value="default">Relevancia</option>
+              <option value="asc">Menor a mayor precio</option>
+              <option value="desc">Mayor a menor precio</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Estado de carga / error -->
+        <div id="api-status" class="status-message" role="status" aria-live="polite"></div>
+
+        <!-- Rejilla de tarjetas generadas por JS -->
+        <div id="products-grid" class="products-grid"></div>
+      </section>
+
+      <!-- ==========================================
+           VISTA 3: COMPARATIVA TÉCNICA Y GARANTÍAS
+           ========================================== -->
+      <section id="view-comparativa" class="app-view hidden-view" aria-labelledby="table-title">
+        <div class="section-header">
+          <div>
+            <h2 id="table-title">Comparativa de Gamas, Garantías y Logística</h2>
+            <p class="section-subtitle">Condiciones oficiales de soporte y cobertura según el tipo de componente.</p>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Gama de Producto</th>
+                <th scope="col">Interfaz / Tecnología</th>
+                <th scope="col">Garantía Legal</th>
+                <th scope="col">Tiempo de Entrega</th>
+                <th scope="col">Soporte Técnico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Unidades SSD Internas</strong></td>
+                <td>SATA III / 3D NAND</td>
+                <td>3 años (Fabricante)</td>
+                <td>24 horas</td>
+                <td>Diagnóstico remoto 24/7</td>
+              </tr>
+              <tr>
+                <td><strong>Discos Duros Portátiles</strong></td>
+                <td>USB 3.0 / Alta capacidad</td>
+                <td>3 años</td>
+                <td>24 - 48 horas</td>
+                <td>Recuperación básica incluida</td>
+              </tr>
+              <tr>
+                <td><strong>Monitores IPS Full HD</strong></td>
+                <td>Panel IPS / 75Hz - 144Hz</td>
+                <td>3 años (Cobertura píxel)</td>
+                <td>48 horas</td>
+                <td>Sustitución estándar</td>
+              </tr>
+              <tr>
+                <td><strong>Monitores Gaming Curvos</strong></td>
+                <td>QLED / 144Hz - 1ms</td>
+                <td>3 años Premium</td>
+                <td>48 - 72 horas</td>
+                <td>Recogida y entrega en domicilio</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-callout">
+          <h3>Nota sobre envíos y devoluciones</h3>
+          <p>Todos los componentes incluyen 30 días de prueba sin compromiso y embalaje antiestático certificado.</p>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           VISTA 4: ALERTAS DE PRECIO (FORMULARIO + LISTA)
+           ========================================== -->
+      <section id="view-alerta" class="app-view hidden-view" aria-labelledby="form-title">
+        <div class="section-header">
+          <div>
+            <h2 id="form-title">Gestión de Alertas de Stock y Precio</h2>
+            <p class="section-subtitle">Registra un aviso personalizado y visualiza tus alertas activas en tiempo real.</p>
+          </div>
+        </div>
+
+        <div class="alerts-layout">
+          <form id="alert-form" class="alert-form" novalidate>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="user-name">Nombre completo *</label>
+                <input type="text" id="user-name" name="userName" required minlength="3" placeholder="Ej. Carlos Mendoza">
+                <span class="error-hint" id="error-name">Introduce al menos 3 caracteres.</span>
+              </div>
+
+              <div class="form-field">
+                <label for="user-email">Correo electrónico *</label>
+                <input type="email" id="user-email" name="userEmail" required placeholder="usuario@dominio.com">
+                <span class="error-hint" id="error-email">Introduce un correo electrónico válido.</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="alert-category">Categoría de interés *</label>
+                <select id="alert-category" name="alertCategory" required>
+                  <option value="">-- Selecciona una opción --</option>
+                  <option value="Almacenamiento SSD">Almacenamiento SSD</option>
+                  <option value="Discos Duros Externos">Discos Duros Externos</option>
+                  <option value="Monitores y Gaming">Monitores y Gaming</option>
+                </select>
+                <span class="error-hint" id="error-category">Debes seleccionar una categoría.</span>
+              </div>
+
+              <div class="form-field">
+                <label for="max-budget">Presupuesto máximo (€) *</label>
+                <input type="number" id="max-budget" name="maxBudget" required min="10" max="5000" placeholder="Ej. 250">
+                <span class="error-hint" id="error-budget">El presupuesto debe estar entre 10€ y 5000€.</span>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-submit" class="btn-primary" disabled>Activar Alerta de Precio</button>
+            <div id="form-feedback" class="form-feedback" role="alert"></div>
+          </form>
+
+          <!-- Panel dinámico de alertas registradas -->
+          <div class="saved-alerts-box">
+            <h3>Tus Alertas Activas</h3>
+            <ul id="alerts-list" class="alerts-list">
+              <li class="empty-alert-msg">Aún no has registrado ninguna alerta en esta sesión.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="site-footer">
+      <p>&copy; 2026 TechPulse - Lenguajes de Marcas y Sistemas de Gestión de Información (M04).</p>
+      <p>Datos proporcionados en tiempo real mediante FakeStore REST API.</p>
+    </footer>
+  </div>
+</body>
+</html>
